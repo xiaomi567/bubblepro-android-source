@@ -1,0 +1,95 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- 车机 5.1(API22)：覆盖插件库声明的 minSdk，避免 manifest merger 抬到 24 -->
+    <uses-sdk tools:overrideLibrary="androidx.camera.camera2,androidx.camera.camera2.pipe,androidx.camera.core,androidx.camera.featurecombinationquery,androidx.camera.lifecycle,androidx.core,androidx.core.backported.fixes,androidx.core.ktx,androidx.datastore.core,androidx.datastore.datastore,androidx.datastore.preferences,androidx.datastore.preferences.core,androidx.lifecycle.ktx,androidx.lifecycle.lifecycle.viewmodel.anchor,androidx.lifecycle.livedata,androidx.lifecycle.livedata.core,androidx.lifecycle.livedata.core.ktx,androidx.lifecycle.process,androidx.lifecycle.runtime,androidx.lifecycle.viewmodel,androidx.lifecycle.viewmodel.ktx,androidx.lifecycle.viewmodel.savedstate,androidx.savedstate,androidx.savedstate.ktx,com.ryanheise.audio_session,io.flutter.plugins.sharedpreferences,io.material.plugins.dynamic_color,dev.steenbakker.mobile_scanner" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- 桌面歌词：系统悬浮窗，退到后台 / 回桌面仍显示歌词 -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- 应用内更新：下载完成后拉起系统安装器 -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.DOWNLOAD_WITHOUT_NOTIFICATION" />
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <!-- 下载成品写入用户自选的公共文件夹（Android 11+） -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
+        tools:ignore="ScopedStorage" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+    <!-- 扫码导入音源：相机 + 相册选图识别 -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+
+    <!-- 咪咕伪装包：包名 cmccwm.mobilemusic + 应用名「咪咕音乐」，
+         与官方咪咕一致，vivo / OriginOS 原子随身听（原子岛 / 锁屏媒体卡片）
+         按包名白名单识别为系统级音源，媒体卡片完整铺开。
+         与官方咪咕签名不同，安装前需卸载官方咪咕音乐。 -->
+    <application
+        android:label="气泡水Pro"
+        android:name="${applicationName}"
+        android:icon="@mipmap/ic_launcher"
+        android:usesCleartextTraffic="true"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:hardwareAccelerated="true">
+        <activity
+            android:name=".MainActivity"
+            android:label="气泡水Pro"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <meta-data
+              android:name="io.flutter.embedding.android.NormalTheme"
+              android:resource="@style/NormalTheme"
+              />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+
+        <!-- 原生媒体通知 / 媒体会话（栖音同款方案，替代 audio_service） -->
+        <service
+            android:name=".MiuMediaService"
+            android:foregroundServiceType="mediaPlayback"
+            android:exported="false" />
+
+        <receiver
+            android:name=".MediaActionReceiver"
+            android:exported="false" />
+
+        <!-- 通知封面 content:// 出口：系统媒体面板跨进程读封面 -->
+        <provider
+            android:name=".NotiArtProvider"
+            android:authorities="${applicationId}.notiart"
+            android:exported="true" />
+
+        <!-- 标准 MediaBrowserService：车机 / 原子随身听靠它识别完整音乐应用 -->
+        <service
+            android:name=".BubbleBrowser"
+            android:exported="true"
+            tools:ignore="Instantiatable">
+            <intent-filter>
+                <action android:name="android.media.browse.MediaBrowserService" />
+            </intent-filter>
+        </service>
+
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
+    </application>
+
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.PROCESS_TEXT"/>
+            <data android:mimeType="text/plain"/>
+        </intent>
+    </queries>
+</manifest>
