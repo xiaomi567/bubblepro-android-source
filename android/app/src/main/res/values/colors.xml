@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 启动窗口青绿底（1.06.8.1 修复打开软件黑屏）：与发现页 CsGreenBackdrop 一致，
+         日间/夜间主题、API21 前后统一使用，消除启动 2-3 秒纯黑屏。 -->
+    <color name="launch_green">#FF174A38</color>
+</resources>
